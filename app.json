@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Visual Coding Scratch",
+    "slug": "visual-coding-scratch",
+    "version": "1.0.0",
+    "orientation": "landscape",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.visual.coding.scratch"
+    },
+    "android": {
+      "package": "com.visual.coding.scratch"
+    },
+    "web": {},
+    "plugins": []
+  }
+}
