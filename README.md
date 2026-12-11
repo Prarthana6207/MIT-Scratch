@@ -1,212 +1,154 @@
-# Visual Coding Scratch - React Native
+# Visual Coding Scratch
 
-A Scratch-like visual coding environment built with React Native, Expo, TypeScript, and Redux Toolkit.
+A Scratch-style visual coding playground built with React Native, Expo, TypeScript and Redux Toolkit. Build scripts from blocks, give each sprite its own script, and press Play to run them all together. When two sprites collide, their movement swaps.
 
-## 🎯 Features
+## Features
 
-### Implemented
-- ✅ Responsive editor layout (Category Sidebar, Block Palette, Script Area, Preview Stage)
-- ✅ Motion blocks (Move, Turn, Go to X Y)
-- ✅ Looks blocks (Say, Think with visible speech/thought bubbles and timers)
-- ✅ Control blocks (Repeat)
-- ✅ Click palette blocks to preview them immediately
-- ✅ Drag palette blocks into the script area; click a script block or Play to run it
-- ✅ Redux state management
-- ✅ TypeScript type safety
-- ✅ Sprite preview stage
+### Blocks
 
-### In Progress
-- 🚧 Block snapping and script reordering
-- 🚧 Smooth/interpolated movement
-- 🚧 Multiple sprite support
-- 🚧 Collision detection (Hero Feature)
+| Category | Blocks |
+|----------|--------|
+| Motion | `move [n] steps`, `turn ↻ [n] degrees`, `turn ↺ [n] degrees`, `go to x: [n] y: [n]` |
+| Looks | `say [text]`, `say [text] for [n] seconds`, `think [text]`, `think [text] for [n] seconds` |
+| Control | `repeat [n]` |
 
-## 🚀 Setup Instructions
+- Click a block in the palette to run it once on the selected sprite.
+- Drag a block into the script area to add it to the sprite's script.
+- Click a block in the script area to run the script from that block, or use 🗑️ to delete it.
+- Values are editable directly in the block, including negative numbers (e.g. `move -10 steps`).
+- Scripts run top to bottom in the order the blocks appear in the script area.
+
+### Repeat
+
+`repeat [n]` works in either position:
+
+- **Above other blocks:** repeats the blocks below it.
+  ```
+  repeat 10
+  move 10 steps
+  ```
+- **As the last block:** repeats the blocks above it.
+  ```
+  move 10 steps
+  repeat 10
+  ```
+
+### Multiple sprites
+
+- Tap **+** to choose a character: Cat, Dog, Bunny or Panda.
+- Change the selected sprite's character from the **Character** row.
+- Each sprite has its own script. Select a sprite to edit its script.
+- New sprites are placed apart from existing ones. Sprites can also be dragged on the stage.
+- **Play** runs every sprite's script at the same time. Press it again to stop.
+
+### Hero Feature: collision-based animation swap
+
+When two sprites touch while running, their **move** animations swap.
+
+Example:
+
+| | Before collision | After collision |
+|---|---|---|
+| Sprite 1 | `move 10 steps` (repeat) | `move -10 steps` |
+| Sprite 2 | `move -10 steps` (repeat) | `move 10 steps` |
+
+How it works:
+
+- Collisions are detected with an AABB (axis-aligned bounding box) check after every step, using a hit-box that matches the visible size of the character.
+- Only `move` blocks are swapped. Turn, go to, say and think stay with their own sprite.
+- Each sprite keeps its own remaining repeat count, so a sprite with `repeat 15` still completes 15 steps after a swap.
+- A banner on the stage shows which sprites swapped.
+- Sprites that already overlap when Play is pressed do not trigger a swap. A pair can swap again after separating and touching again.
+
+## Tech stack
+
+- React Native 0.73 + Expo SDK 50 (iOS, Android, Web)
+- TypeScript 5
+- Redux Toolkit 2 + React Redux 9
+- React Native Gesture Handler and Reanimated (drag and drop)
+
+## Getting started
 
 ### Prerequisites
-- Node.js 18+ installed
+
+- Node.js 18 or later
 - npm or yarn
-- Expo CLI
-- iOS Simulator (Mac) or Android Emulator
+- For mobile: Expo Go on your phone, an iOS Simulator (macOS) or an Android Emulator
 
-### Installation
+### Install and run
 
-1. Navigate to the project directory:
 ```bash
-cd /Users/kuldeep.singh101@optum.com/Desktop/visual-coding-scratch
-```
-
-2. Install dependencies:
-```bash
+git clone https://github.com/Prarthana6207/MIT-Scratch.git
+cd MIT-Scratch
 npm install
-```
-
-3. Start the development server:
-```bash
 npm start
 ```
 
-4. Run on your platform:
-- Press `i` for iOS Simulator
-- Press `a` for Android Emulator
-- Press `w` for Web browser
-- Scan QR code with Expo Go app on your phone
+Then press `w` for web, `i` for iOS or `a` for Android, or scan the QR code with Expo Go.
 
-## 📁 Project Structure
+Shortcuts:
 
-```
-visual-coding-scratch/
-├── App.tsx                      # Root component
-├── src/
-│   ├── components/
-│   │   ├── MainScreen.tsx       # Main layout container
-│   │   ├── CategorySidebar.tsx  # Left category buttons
-│   │   ├── BlockPalette.tsx     # Block templates list
-│   │   ├── BlockComponent.tsx   # Individual block render
-│   │   ├── ScriptArea.tsx       # Drag-drop script builder
-│   │   └── PreviewStage.tsx     # Sprite canvas + controls
-│   ├── store/
-│   │   ├── index.ts             # Redux store config
-│   │   ├── spritesSlice.ts      # Sprite state management
-│   │   └── blocksSlice.ts       # Block state management
-│   ├── types/
-│   │   └── index.ts             # TypeScript interfaces
-│   ├── constants/
-│   │   └── blockTemplates.ts    # Block definitions
-│   └── engine/
-│       └── (animation engine - to be implemented)
-├── package.json
-├── tsconfig.json
-└── app.json
-```
-
-## 🎨 Technical Architecture
-
-### State Management (Redux Toolkit)
-- **sprites**: Manages sprite data (position, rotation, size, scripts)
-- **blocks**: Manages block scripts per sprite
-
-### Block System
-Each block has:
-- Type (MOVE, TURN, GOTO_XY, SAY, THINK, REPEAT)
-- Category (motion, looks, control)
-- Color (matching Scratch colors)
-- Input fields (numbers, text)
-- Puzzle-piece connectors (top notch, bottom tab)
-
-### Animation Flow
-1. Click a palette block to preview it immediately on the selected sprite
-2. Drag blocks into the script area to build a script
-3. Click a script block to run from that block, or press Play for the full script
-4. The animation engine processes blocks sequentially
-5. Say/Think blocks display a bubble on the sprite
-
-## 🔧 Next Steps
-
-### Phase 1: Script Editing
-- Add block snapping and reordering
-- Support moving blocks into and out of Repeat containers
-- Improve script editing for touch screens
-
-### Phase 2: Animation Engine
-- Implement Reanimated animations
-- Improve repeat-loop editing and execution feedback
-
-### Phase 3: Multiple Sprites
-- Add sprite creation UI
-- Manage per-sprite scripts
-- Parallel execution
-
-### Phase 4: Collision Detection
-- AABB collision algorithm
-- Animation swap on collision
-- Visual feedback
-
-## 🎯 Assignment Requirements
-
-✅ Motion Animations:
-- Move ___ steps
-- Turn ___ degrees
-- Go to x: ___ y: ___
-- Repeat animation
-
-✅ Looks Animations:
-- Say ___ for ___ seconds
-- Think ___ for ___ seconds
-
-✅ Multiple Sprites Support:
-- Create multiple sprites
-- Each has own animations
-- Play button executes all
-
-✅ Hero Feature:
-- Collision-based animation swap
-- Dynamic interaction between sprites
-
-## 📱 Testing
-
-Run the app:
 ```bash
-npm start
-```
-
-For iOS:
-```bash
+npm run web
 npm run ios
-```
-
-For Android:
-```bash
 npm run android
 ```
 
-For Web (testing only):
-```bash
-npm run web
-```
+If Expo shows stale code, restart with a clear cache:
 
-## 🐛 Troubleshooting
-
-If you encounter npm authentication issues:
-```bash
-npm config delete email
-npm logout
-```
-
-If Expo won't start:
 ```bash
 npx expo start --clear
 ```
 
-## 📝 Notes
+## Project structure
 
-- Palette blocks can be previewed with a click or dragged into a script
-- The narrow-screen layout stacks the palette, scripts, and preview vertically
-- Drag gestures use `react-native-gesture-handler`
-- Collision detection uses AABB (Axis-Aligned Bounding Box) algorithm
-
-## 🎨 Color Scheme (from Scratch)
-
-- Motion: `#4C97FF` (Blue)
-- Looks: `#9966FF` (Purple)
-- Sound: `#CF63CF` (Pink)
-- Events: `#FFBF00` (Yellow)
-- Control: `#FFAB19` (Orange)
-
-## 🚀 Deployment
-
-Build for production:
-```bash
-npx expo build:android
-npx expo build:ios
+```
+MIT-Scratch/
+├── App.tsx                      Root component (Redux provider, gesture root)
+├── src/
+│   ├── screens/
+│   │   ├── index.ts
+│   │   └── MainScreen/
+│   │       └── MainScreen.tsx   Editor layout and palette drag/drop
+│   ├── components/
+│   │   ├── CategorySidebar.tsx  Motion / Looks / Control categories
+│   │   ├── BlockPalette.tsx     Available blocks
+│   │   ├── BlockComponent.tsx   Renders a block and its inputs
+│   │   ├── DraggableBlock.tsx   Draggable palette block
+│   │   ├── ScriptArea.tsx       Script of the selected sprite
+│   │   └── PreviewStage.tsx     Stage, sprite list, character picker, Play
+│   ├── engine/
+│   │   ├── AnimationEngine.ts   Runs scripts and swaps moves on collision
+│   │   └── CollisionDetector.ts AABB collision detection
+│   ├── store/
+│   │   ├── index.ts             Redux store
+│   │   ├── spritesSlice.ts      Sprites (position, direction, character)
+│   │   └── blocksSlice.ts       Scripts per sprite
+│   ├── constants/
+│   │   ├── blockTemplates.ts    Block definitions and colors
+│   │   └── spriteCostumes.ts    Selectable characters
+│   ├── types/
+│   │   └── index.ts             Shared TypeScript types
+│   └── utils/
+│       ├── blockUtils.ts
+│       └── snapLogic.ts
+├── app.json
+├── package.json
+└── tsconfig.json
 ```
 
-Or use EAS Build:
-```bash
-eas build --platform all
-```
+## How a run works
 
----
+1. **Play** collects every sprite's script from the store, ordered top to bottom.
+2. The animation engine runs all sprites in parallel, one block at a time.
+3. Each step updates the sprite in the Redux store, and the stage re-renders.
+4. After each step the collision detector checks every pair of sprites.
+5. On a new collision the engine swaps the two sprites' move blocks for the rest of the run.
 
-**Assignment by Juspay**
-Built with React Native + Expo + TypeScript + Redux Toolkit
+## Block colors
+
+| Category | Color |
+|----------|-------|
+| Motion | `#4C97FF` |
+| Looks | `#9966FF` |
+| Control | `#FFAB19` |
